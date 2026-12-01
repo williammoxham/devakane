@@ -10,8 +10,13 @@ create table if not exists public.leads (
   interest text,
   timeframe text,
   message text,
+  property text,
+  search text,
   source text
 );
+-- If the table already exists from an earlier setup:
+alter table public.leads add column if not exists property text;
+alter table public.leads add column if not exists search text;
 
 create table if not exists public.post_reactions (
   id bigint generated always as identity primary key,

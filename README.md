@@ -117,3 +117,28 @@ Node 16.14 or newer.
 npm install
 npm run dev
 ```
+
+## Home search and lead emails
+
+Searching from the home page or the Homes page opens Coldwell Banker's home search inside the site
+(`src/components/HomeSearch.jsx`). Visitors browse listings without leaving, and the
+"Talk to Deva about a home" button sends Deva an email naming the home they asked about.
+
+**Search address.** Set in `src/config/site.js` under `idx`. It currently points at the search on
+Deva's Coldwell Banker agent site (buyandsellsantacruz.com/search). If that domain is moved to this
+new site, that search goes away with it: ask Coldwell Banker for the agent site's other address or an
+IDX search link and paste it into `idx.url`. If the search supports a link with the location in it,
+put that in `idx.queryUrl` with `{q}` where the typed words go.
+
+**Lead emails (Resend).** Every contact form on the site, including the home search one, posts to
+`/api/inquiry`, which emails Deva.
+1. Create a free account at resend.com and add an API key.
+2. Verify a domain you own in Resend (it gives you DNS records to add).
+3. In Vercel > Settings > Environment Variables add:
+   - `RESEND_API_KEY` = the key
+   - `INQUIRY_FROM` = `Deva Kane Website <leads@your-verified-domain.com>`
+   - `INQUIRY_TO` = `deva.kane@cbrealty.com` (optional, this is the default; comma-separate to add more)
+4. Redeploy.
+
+Until this is set up, forms fall back to opening the visitor's email app with the message ready,
+so no lead is lost. Replies go straight to the visitor (their email is set as reply-to).
