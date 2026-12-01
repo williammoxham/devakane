@@ -20,12 +20,11 @@ export const site = {
     // Drop a portrait at /public/images/deva.jpg and set this to '/images/deva.jpg'
     portrait: headshot,
   },
-  // TODO(Deva): replace with your real story. Kept in one place so it is easy to find.
+  // Deva's bio, in his own words. The first paragraph also appears in Meet Deva on the home page.
   bio: [
-    'Santa Cruz isn\u2019t just where Deva works. It\u2019s where he grew up, and he knows it the way only a local can: which streets catch the afternoon sun, where the fog likes to settle, and which corner caf\u00e9 feels like a second living room. He would love to help you find your place here.',
-    'Deva is also a local entrepreneur and business owner: he is one of the newest partners in Woodhouse Blending & Brewing in Santa Cruz. He invests in this town, not just in its houses.',
-    'This is a place where the details matter: microclimates, fog lines, school boundaries, septic versus sewer, which streets flood in a big winter. Deva would rather you know all of it before you write an offer.',
-    'If you are thinking about a move, even a year out, reach out. The best transactions start with a conversation, not a showing.',
+    'I was born and raised in Santa Cruz and have called it home for more than 30 years. I\u2019m a Realtor with Coldwell Banker Realty, and when I\u2019m not working, you\u2019ll find me in the water or out on the trails. I\u2019ve been featured on the cover of Santa Cruz Waves, and I\u2019m one of the newest partners in Woodhouse Blending & Brewing, a local gathering place for beer, music and art.',
+    'I love helping people find their place here. If you\u2019re buying, I\u2019ll help you get to know the neighborhoods and picture what daily life would really look like, from your commute to how quickly you can get to the beach or the trailhead. If you\u2019re selling, I\u2019ll help you decide what to do before listing, how to price your home and how to weigh the offers that come in.',
+    'Whether you\u2019re buying your first home, moving within Santa Cruz County or selling a home you\u2019ve loved for years, you can count on candid advice, clear communication and steady support from our first conversation through closing.',
   ],
 
   // Deva's business outside real estate
@@ -62,6 +61,14 @@ export const site = {
   ],
   // Optional YouTube video ID for the "Featured video" tile. Leave empty to hide the tile.
   featuredVideo: '',
-  // Paste an IDX / MLS search URL here when ready. The Homes page links to it.
-  idxSearchUrl: 'https://buyandsellsantacruz.com/search/#!/defaultsearch:true',
+  // The Coldwell Banker home search shown inside the site when someone searches.
+  // IMPORTANT: this lives on Deva's current Coldwell Banker agent site. If the
+  // buyandsellsantacruz.com domain is moved to this new site, ask Coldwell Banker
+  // for the agent site's other address (or an IDX search link) and paste it here.
+  idx: {
+    url: 'https://buyandsellsantacruz.com/search/#!/defaultsearch:true',
+    // Optional: a search link where {q} is replaced by what the visitor typed,
+    // e.g. 'https://example.com/search?location={q}'. Leave empty if there isn't one.
+    queryUrl: '',
+  },
 };

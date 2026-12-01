@@ -6,6 +6,7 @@ import { useListings } from '../lib/listings.js';
 import { openContact } from '../components/ContactModal.jsx';
 import Plate from '../components/Plate.jsx';
 import { site } from '../config/site.js';
+import { openHomeSearch } from '../components/HomeSearch.jsx';
 
 const AREAS = ['Anywhere in the county', 'Santa Cruz', 'Capitola', 'Aptos', 'Soquel', 'Scotts Valley', 'San Lorenzo Valley', 'Watsonville'];
 
@@ -16,7 +17,7 @@ function PropertySearch() {
   const [beds, setBeds] = useState('Any');
   const submit = (e) => {
     e.preventDefault();
-    window.open(site.idxSearchUrl, '_blank', 'noopener');
+    openHomeSearch(mode === 'location' && area !== AREAS[0] ? area : '');
   };
   return (
     <form className="psearch" onSubmit={submit}>
@@ -34,7 +35,7 @@ function PropertySearch() {
         <label>Bedrooms<select value={beds} onChange={(e) => setBeds(e.target.value)}>{['Any', '1+', '2+', '3+', '4+'].map((b) => <option key={b}>{b}</option>)}</select></label>
         <button className="btn btn--dark" type="submit">Search homes</button>
       </div>
-      <p className="psearch__note">Opens the full MLS search in a new tab, where you can refine everything.</p>
+      <p className="psearch__note">Opens every listing right here, with Deva one tap away when you find the one.</p>
     </form>
   );
 }

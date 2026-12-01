@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { insertRow, supabaseEnabled } from '../lib/supabase.js';
+import { sendInquiry } from '../lib/inquiry.js';
 import { site } from '../config/site.js';
 
 const INTERESTS = ['Buying', 'Selling', 'Both', 'Just curious'];
@@ -26,15 +27,18 @@ function Hint({ field, value, touched }) {
   );
 }
 
-export default function ContactForm({ about, onDone, compact = false }) {
+export default function ContactForm({ about, onDone, compact = false, askProperty = false, search = '', submitLabel = 'Send' }) {
   const a = site.agent;
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const [via, setVia] = useState('email'); // email | db | app
   const [error, setError] = useState('');
   const [touched, setTouched] = useState({});
   const [form, setForm] = useState({
     name: '',
     email: '',
     phone: '',
+    property: '',
+    company: '', // spam trap, hidden
     interest: 'Buying',
     timeframe: 'In 3 to 6 months',
     message: about ? `I'd like to know more about ${about}.` : '',
@@ -53,32 +57,47 @@ export default function ContactForm({ about, onDone, compact = false }) {
       setError('Add your name and a valid email so Deva can reply.');
       return;
     }
-    setStatus('sending');
-    // Until Supabase is connected, hand the message to the visitor's email app so no lead is lost.
-    if (!supabaseEnabled) {
-      const body = `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\nInterested in: ${form.interest}\nTimeframe: ${form.timeframe}\n\n${form.message}`;
-      window.location.href = `mailto:${a.email}?subject=${encodeURIComponent(`Website inquiry from ${form.name}`)}&body=${encodeURIComponent(body)}`;
-      setStatus('sent');
+    if (askProperty && form.property.trim().length < 3) {
+      setStatus('error');
+      setError('Add the address, MLS number or link of the home so Deva knows which one.');
       return;
     }
+    setStatus('sending');
+    const payload = { ...form, search };
+    // 1. Email Deva directly (works once email is set up on Vercel).
     try {
-      await insertRow('leads', { ...form, source: window.location.pathname });
-      setStatus('sent');
+      if ((await sendInquiry(payload)) === 'sent') { setVia('email'); setStatus('sent'); return; }
     } catch {
       setStatus('error');
-      setError(`The message did not send. Email ${a.email} directly, or try again.`);
+      setError('Add your name and a valid email so Deva can reply.');
+      return;
     }
+    // 2. Save it to the database if one is connected.
+    if (supabaseEnabled) {
+      try {
+        const { company, ...row } = payload;
+        await insertRow('leads', { ...row, source: window.location.pathname });
+        setVia('db'); setStatus('sent');
+        return;
+      } catch { /* fall through to the email app */ }
+    }
+    // 3. Last resort: hand the message to the visitor's email app so no lead is lost.
+    const body = `${form.property ? `Property: ${form.property}\n` : ''}${search ? `My search: ${search}\n` : ''}Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\nInterested in: ${form.interest}\nTimeframe: ${form.timeframe}\n\n${form.message}`;
+    const subject = form.property ? `About ${form.property}` : `Website inquiry from ${form.name}`;
+    window.location.href = `mailto:${a.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setVia('app');
+    setStatus('sent');
   };
 
   if (status === 'sent') {
     return (
       <div className="form form--done" role="status">
         <svg className="form__check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
-        <h2>{supabaseEnabled ? 'Thank you for your inquiry' : 'Almost there'}</h2>
+        <h2>{via === 'app' ? 'Almost there' : 'Sent to Deva'}</h2>
         <p>
-          {supabaseEnabled
-            ? `Deva will reply to ${form.email}.`
-            : `Your email app should open with the message ready. Press send there and it goes to ${a.email}.`}
+          {via === 'app'
+            ? `Your email app should open with the message ready. Press send there and it goes to ${a.email}.`
+            : `Deva will reply to ${form.email}${form.phone ? ` or call ${form.phone}` : ''}.`}
         </p>
         {onDone && <button className="btn btn--dark" onClick={onDone}>Done</button>}
       </div>
@@ -87,6 +106,13 @@ export default function ContactForm({ about, onDone, compact = false }) {
 
   return (
     <form className={`form ${compact ? 'form--compact' : ''}`} onSubmit={submit} noValidate>
+      <input className="form__trap" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.company} onChange={set('company')} name="company" />
+      {askProperty && (
+        <label>
+          <span className="form__lab">Which home? <span className="opt">address, MLS number or link</span></span>
+          <input value={form.property} onChange={set('property')} placeholder="e.g. 123 Seabright Ave, or ML81234567" autoFocus />
+        </label>
+      )}
       <div className="form__row">
         <label>
           <span className="form__lab">Name <Hint field="name" value={form.name} touched={touched.name} /></span>
@@ -125,7 +151,7 @@ export default function ContactForm({ about, onDone, compact = false }) {
       </label>
       {status === 'error' && <p className="form__error" role="alert">{error}</p>}
       <button className="btn btn--dark" type="submit" disabled={status === 'sending'}>
-        {status === 'sending' ? 'Sending' : 'Send'}
+        {status === 'sending' ? 'Sending' : submitLabel}
       </button>
     </form>
   );

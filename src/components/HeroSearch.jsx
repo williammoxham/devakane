@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { neighborhoods } from '../data/neighborhoods.js';
-import { site } from '../config/site.js';
+import { openHomeSearch } from './HomeSearch.jsx';
 
 // Approximate centers, only used to answer "which neighborhood am I near?"
 const CENTERS = {
@@ -25,7 +25,6 @@ function km([a, b], [c, d]) {
   return Math.sqrt(x * x + y * y) * 6371;
 }
 
-const openMls = () => window.open(site.idxSearchUrl, '_blank', 'noopener');
 
 // The "Find your dream home" search from Deva's current site, rebuilt:
 // search by location with suggestions, by drive time, or near me.
@@ -47,13 +46,14 @@ export default function HeroSearch() {
       .filter((n) => `${n.name} ${n.area} ${n.tags.join(' ')}`.toLowerCase().includes(v))
       .slice(0, 4)
       .map((n) => ({ label: n.name, sub: n.area, go: () => navigate(`/neighborhoods#${n.slug}`) }));
-    return [...hoods, { label: `Search all homes for "${q.trim()}"`, sub: 'Opens the MLS search', go: openMls }];
+    // Homes for sale come first, so pressing Enter opens the search.
+    return [{ label: `Homes for sale in "${q.trim()}"`, sub: 'Every listing, right here on the site', go: () => openHomeSearch(q) }, ...hoods];
   }, [q, navigate]);
 
   const submit = (e) => {
     e.preventDefault();
     if (mode === 'location' && suggestions[sel]) suggestions[sel].go();
-    else openMls();
+    else openHomeSearch(mode === 'drive' ? place : q);
   };
 
   const onKey = (e) => {

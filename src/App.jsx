@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import Nav from './components/Nav.jsx';
 import Footer from './components/Footer.jsx';
 import ContactModal from './components/ContactModal.jsx';
+import HomeSearch from './components/HomeSearch.jsx';
 import BackToTop from './components/BackToTop.jsx';
 import ActionBar from './components/ActionBar.jsx';
 import Home from './pages/Home.jsx';
@@ -51,6 +52,7 @@ export default function App() {
       </main>
       <Footer />
       <ContactModal />
+      <HomeSearch />
       <BackToTop />
       <ActionBar />
     </>
