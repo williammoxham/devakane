@@ -56,7 +56,7 @@ export function cleanEditorHtml(html) {
 }
 
 // ---------- public reads ----------
-const rest = (path) => fetch(`${SB_URL}/rest/v1/${path}`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } });
+const rest = (path) => fetch(`${SB_URL}/rest/v1/${path}`, { headers: { apikey: SB_KEY } });
 
 export async function listPublished() {
   if (!deskLive) return demoAll().filter((p) => p.status === 'published').map(toPost);

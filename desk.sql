@@ -85,3 +85,10 @@ drop policy if exists "writers remove journal photos" on storage.objects;
 create policy "writers remove journal photos" on storage.objects
   for delete to authenticated
   using (bucket_id = 'journal' and public.is_journal_writer());
+
+-- 4. New Supabase projects no longer expose tables to the website automatically.
+-- These grants open exactly what the rules above allow, nothing more.
+grant select on public.journal_posts to anon;
+grant select, insert, update, delete on public.journal_posts to authenticated;
+grant all on public.journal_posts to service_role;
+grant execute on function public.is_journal_writer() to anon, authenticated;
