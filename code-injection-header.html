@@ -1,0 +1,31 @@
+<!--
+  Paste this into Squarespace: Settings > Website > Pages > Custom Code > Code Injection > HEADER.
+  (Older menus: Settings > Advanced > Code Injection > Header.)
+
+  What it does: anyone who opens Deva's Squarespace site in a browser is sent straight to the
+  same article on his real site. Deva, signed in and editing, is NOT redirected, and the new site
+  can still read the posts behind the scenes (that does not run this script).
+
+  When the real domain goes live, change SITE below to it, for example https://buyandsellsantacruz.com
+-->
+<script>
+(function () {
+  var SITE = 'https://YOUR-PROJECT.vercel.app';
+  var BLOG = '/journal';
+
+  // Never redirect inside the Squarespace editor or its previews.
+  if (window.top !== window.self) return;
+  if (/[?&]format=/.test(location.search)) return;
+
+  function go() {
+    var ctx = window.Static && window.Static.SQUARESPACE_CONTEXT;
+    if (ctx && ctx.authenticatedAccount) return; // Deva is signed in
+    var path = location.pathname.replace(/\/+$/, '');
+    var m = path.match(new RegExp('^' + BLOG + '/([^/]+)$'));
+    location.replace(SITE + (m ? '/journal/' + m[1] : path.indexOf(BLOG) === 0 ? '/journal' : '/'));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+  else go();
+})();
+</script>
+<meta name="robots" content="noindex">

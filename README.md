@@ -142,3 +142,55 @@ put that in `idx.queryUrl` with `{q}` where the typed words go.
 
 Until this is set up, forms fall back to opening the visitor's email app with the message ready,
 so no lead is lost. Replies go straight to the visitor (their email is set as reply-to).
+
+
+## Squarespace as Deva's writing desk (nobody visits it)
+
+Deva writes in Squarespace. The new site reads each post and shows it at
+`/journal/<post-name>` in its own design. Visitors never need Squarespace.
+
+1. In Squarespace, keep one Blog page with the URL `/journal` (and optionally a second Blog page at `/listings`).
+2. Site Availability must be **Public** (a password-protected or private site cannot be read).
+3. Paste `squarespace/code-injection-header.html` into Squarespace's Code Injection header, with `SITE`
+   set to the Vercel address. Code Injection needs a Squarespace plan that includes it.
+   Anyone who opens a Squarespace page is sent to the same article on Deva's site, and the
+   `noindex` tag keeps Google from listing the Squarespace copies.
+4. In Vercel > Settings > Environment Variables, set `SQUARESPACE_BLOG_URL` to the blog's
+   built-in Squarespace address, for example `https://deva-kane.squarespace.com/journal`, and redeploy.
+   Use the built-in `.squarespace.com` address, not a custom domain, so it never changes.
+
+When the real domain moves to Vercel later, nothing here breaks: the site reads Squarespace by its
+built-in address. Only update `SITE` in the code injection so stray visitors land on the new domain.
+
+## Deva's writing desk (/journal/write)
+
+Deva writes and publishes posts on the site itself at `https://<site>/journal/write`.
+Posts and photos live in Supabase. Published posts show on the Journal immediately, in the
+site's own design. Squarespace posts still show too, if `SQUARESPACE_BLOG_URL` is set.
+
+Until Supabase is connected the page runs in demo mode (saves in that browser only), so it can be tried.
+
+### One-time setup (about 10 minutes)
+1. **Supabase project.** Create a new project for Deva's site. In **Project Settings > API** copy the
+   Project URL and the `anon` public key.
+2. **Database.** Open **SQL Editor**, paste `supabase/schema.sql` and run it, then paste
+   `supabase/desk.sql` and run it. To let more people post, add their emails to `journal_writers`
+   in `desk.sql` (or Table Editor > journal_writers).
+3. **Add Deva.** In **Authentication > Users**, click **Add user > Create new user**, enter Deva's
+   email and a password, and tick **Auto Confirm User**. That password is how he gets in; there is
+   no email step. Only people added here can sign in, and only emails in `journal_writers` can publish.
+   To change his password later, open his user there and set a new one.
+4. **Turn off sign-ups.** In **Authentication > Sign In / Providers**, switch off
+   **Allow new users to sign up**, so nobody can create their own account.
+5. **Vercel.** In **Settings > Environment Variables** add
+   `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then redeploy.
+
+Deva then opens `/journal/write`, types his password, and he is in.
+Bookmark the page on his phone; he stays signed in on that device.
+
+### What he can do
+- Title, summary, topic, cover photo, and a body with headings, bold, italic, links, lists,
+  quotes, photos with captions (drag in, paste or pick, from a phone too) and YouTube or Vimeo videos.
+- Preview exactly how it will look, Save draft, Publish, Update, Unpublish, Delete.
+- Photos are shrunk in the browser before upload, so phone pictures upload fast.
+- Work in progress is backed up in the browser, so a closed tab does not lose a draft.
