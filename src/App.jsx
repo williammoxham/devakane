@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Nav from './components/Nav.jsx';
 import Footer from './components/Footer.jsx';
@@ -16,6 +16,9 @@ import About from './pages/About.jsx';
 import Contact from './pages/Contact.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Credits from './pages/Credits.jsx';
+
+// Deva's private writing desk loads only when someone opens it.
+const Write = lazy(() => import('./pages/Write.jsx'));
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -40,6 +43,7 @@ export default function App() {
         <Routes location={location}>
           <Route path="/" element={<Home />} />
           <Route path="/journal" element={<Journal />} />
+          <Route path="/journal/write" element={<Suspense fallback={null}><Write /></Suspense>} />
           <Route path="/journal/:slug" element={<Post />} />
           <Route path="/neighborhoods" element={<Neighborhoods />} />
           <Route path="/homes" element={<Homes />} />
