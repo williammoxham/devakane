@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Reader from '../components/Reader.jsx';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Plate from '../components/Plate.jsx';
 import LocalNav from '../components/LocalNav.jsx';
 import SurfWatch from '../components/journal/SurfWatch.jsx';
@@ -30,15 +29,8 @@ function Cover({ post, sun }) {
   return <Plate scene="coast" tone={['#C7D9D2', '#3F6B67']} alt="" sun={sun} />;
 }
 
+// Every post, Squarespace or local, opens as a page on Deva's site.
 function PostLink({ post, className, children }) {
-  const [, setParams] = useSearchParams();
-  if (post.source === 'squarespace' && post.url) {
-    return (
-      <a href={`#post-${post.slug}`} className={className} onClick={(e) => { e.preventDefault(); setParams((p) => { const n = new URLSearchParams(p); n.set('post', post.slug); return n; }); }}>
-        {children}
-      </a>
-    );
-  }
   return <Link to={`/journal/${post.slug}`} className={className}>{children}</Link>;
 }
 
@@ -70,12 +62,13 @@ function Latest() {
     });
   }, [q, topic, posts]);
   const [lead, ...rest] = list;
-  const open = posts.find((p) => p.source === 'squarespace' && p.slug === params.get('post'));
-  const closeReader = () => setParams((p) => { const n = new URLSearchParams(p); n.delete('post'); return n; });
+  // Old links of the form /journal?post=slug go to the post's own page.
+  const navigate = useNavigate();
+  const legacy = params.get('post');
+  useEffect(() => { if (legacy) navigate(`/journal/${encodeURIComponent(legacy)}`, { replace: true }); }, [legacy]);
 
   return (
     <section id="latest" className="jsec">
-      {open && <Reader title={open.title} kicker={open.topic} url={open.url} onClose={closeReader} />}
       <div className="container jsec__head">
         <h2>Deva’s Journal</h2>
         <p>Deva’s market notes, buying and selling advice, and life in Santa Cruz County.</p>

@@ -12,8 +12,22 @@ import { fetchJournalPost } from '../lib/journal.js';
 
 // Squarespace bodies come with their own block markup and lazy-loaded images. Keep the content,
 // drop scripts and styling, and point images at a real source.
-function cleanBody(html) {
-  const safe = DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'script', 'noscript', 'form', 'input', 'button'], FORBID_ATTR: ['style'] });
+// Squarespace video blocks keep the player inside a data-html attribute, which the sanitizer
+// drops. Swap each one for a simple placeholder holding just the video address first.
+function findVideos(html) {
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+  doc.querySelectorAll('[data-html]').forEach((el) => {
+    const inner = new DOMParser().parseFromString(el.getAttribute('data-html'), 'text/html');
+    const raw = inner.querySelector('iframe')?.getAttribute('src') || '';
+    const holder = doc.createElement('div');
+    if (raw) holder.setAttribute('data-video', raw.startsWith('//') ? `https:${raw}` : raw);
+    el.replaceWith(holder);
+  });
+  return doc.body.firstChild.innerHTML;
+}
+
+function cleanBody(html, base = '') {
+  const safe = DOMPurify.sanitize(findVideos(html), { FORBID_TAGS: ['style', 'script', 'noscript', 'form', 'input', 'button', 'iframe'], FORBID_ATTR: ['style'] });
   const doc = new DOMParser().parseFromString(`<div>${safe}</div>`, 'text/html');
   doc.querySelectorAll('img').forEach((img) => {
     const src = img.getAttribute('data-src') || img.getAttribute('data-image') || img.getAttribute('src');
@@ -21,31 +35,80 @@ function cleanBody(html) {
     img.setAttribute('loading', 'lazy');
     img.removeAttribute('width'); img.removeAttribute('height');
   });
-  doc.querySelectorAll('a[href^="http"]').forEach((a) => { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noreferrer'); });
+  // Video placeholders (see findVideos) become embeds, YouTube and Vimeo only.
+  doc.querySelectorAll('[data-video]').forEach((el) => {
+    const src = el.getAttribute('data-video');
+    let host = '';
+    try { host = new URL(src).hostname; } catch { /* not a url */ }
+    if (!/(^|\.)(youtube\.com|youtube-nocookie\.com|player\.vimeo\.com)$/.test(host)) { el.remove(); return; }
+    const f = doc.createElement('iframe');
+    f.setAttribute('src', src);
+    f.setAttribute('allow', 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen');
+    f.setAttribute('allowfullscreen', '');
+    f.setAttribute('loading', 'lazy');
+    f.setAttribute('title', 'Video');
+    el.className = 'prose__video';
+    el.removeAttribute('data-video');
+    el.textContent = '';
+    el.appendChild(f);
+  });
+  // Links back to the Squarespace blog become links on this site.
+  const blogHost = (() => { try { return new URL(base).hostname; } catch { return ''; } })();
+  doc.querySelectorAll('a[href]').forEach((a) => {
+    try {
+      const u = new URL(a.getAttribute('href'), base || window.location.href);
+      if (blogHost && u.hostname === blogHost) {
+        const m = u.pathname.match(/\/([^/]+)\/?$/);
+        if (m) { a.setAttribute('href', `/journal/${m[1]}`); return; }
+      }
+    } catch { /* leave it */ }
+    if (/^https?:/.test(a.getAttribute('href'))) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noreferrer'); }
+  });
+  // Empty Squarespace spacer blocks would leave gaps.
+  doc.querySelectorAll('.sqs-block-spacer, .spacer-block').forEach((el) => el.remove());
   return doc.body.firstChild.innerHTML;
+}
+
+function setHead(selector, tag, attrs) {
+  let el = document.head.querySelector(selector);
+  if (!el) { el = document.createElement(tag); document.head.appendChild(el); }
+  Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
 }
 
 function RemotePost({ slug }) {
   const [post, setPost] = useState(undefined);
-  const progress = useReadingProgress();
   useEffect(() => {
     let live = true;
     fetchJournalPost(slug).then((p) => live && setPost(p)).catch(() => live && setPost(null));
     return () => { live = false; };
   }, [slug]);
-  useEffect(() => { if (post) document.title = `${post.title} | Deva Kane`; }, [post]);
-  const body = useMemo(() => (post?.body ? cleanBody(post.body) : ''), [post]);
+  useEffect(() => {
+    if (!post) return;
+    document.title = `${post.title} | Deva Kane`;
+    // Tell search engines this page, on Deva's domain, is the original.
+    setHead('link[rel="canonical"]', 'link', { rel: 'canonical', href: `${window.location.origin}/journal/${post.slug}` });
+    setHead('meta[name="description"]', 'meta', { name: 'description', content: post.dek || '' });
+    setHead('meta[property="og:title"]', 'meta', { property: 'og:title', content: post.title });
+    if (post.image) setHead('meta[property="og:image"]', 'meta', { property: 'og:image', content: post.image });
+  }, [post]);
 
   if (post === undefined) return <div className="post post--loading container"><p className="meta">Loading the article</p></div>;
   if (!post) return <NotFound />;
+  return <PostView post={post} />;
+}
+
+// How an article looks. Also used for the live preview on Deva's writing desk.
+export function PostView({ post, preview = false }) {
+  const progress = useReadingProgress();
+  const body = useMemo(() => (post?.body ? cleanBody(post.body, post.url) : ''), [post]);
   return (
     <article className="post post--sq">
-      <LocalNav title={post.title} cta={{ label: 'All articles', to: '/journal' }} revealAfter={420} />
-      <div className="post__progress" aria-hidden="true"><i style={{ transform: `scaleX(${progress})` }} /></div>
+      {!preview && <LocalNav title={post.title} cta={{ label: 'All articles', to: '/journal' }} revealAfter={420} />}
+      {!preview && <div className="post__progress" aria-hidden="true"><i style={{ transform: `scaleX(${progress})` }} /></div>}
       <header className={`post__head ${post.image ? '' : 'post__head--solo'}`}>
         <div className="post__head-text">
-          <Link to={`/journal?topic=${encodeURIComponent(post.topic)}`} className="topic">{post.topic}</Link>
-          <h1>{post.title}</h1>
+          {preview ? <span className="topic">{post.topic}</span> : <Link to={`/journal?topic=${encodeURIComponent(post.topic)}`} className="topic">{post.topic}</Link>}
+          <h1>{post.title || 'Untitled'}</h1>
           {post.dek && <p className="post__dek">{post.dek}</p>}
           <p className="meta">By {post.author || site.agent.name}, {fmtDate(post.date)}. {post.minutes} min read.</p>
         </div>

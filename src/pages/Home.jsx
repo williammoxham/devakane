@@ -52,7 +52,7 @@ function NeighborhoodRail() {
 }
 
 // Squarespace posts open in the Journal's reader; built-in guides have their own page.
-const postHref = (p) => (p.source === 'squarespace' ? `/journal?post=${encodeURIComponent(p.slug)}` : `/journal/${p.slug}`);
+const postHref = (p) => `/journal/${p.slug}`;
 
 function HomeListings() {
   const { listings } = useListings();
