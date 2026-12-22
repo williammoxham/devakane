@@ -341,3 +341,14 @@
   .hsx, .hsx__tip { animation: none; }
   .hsx__body, .hsx__drawer { transition: none; }
 }
+
+/* Map title: a line under it that sells the map */
+.map3d .map3d__head p.map3d__boast { font-family: var(--serif-display); font-size: clamp(19px, 1.7vw, 24px); line-height: 1.4; color: rgba(255, 255, 255, .9); max-width: 34em; margin: 10px 0 14px; }
+
+/* Squarespace posts shown in Deva's own design */
+.prose--sq .prose__video { margin: 32px 0; }
+.prose--sq .prose__video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 14px; background: #070c0d; }
+.prose--sq .image-caption p, .prose--sq figcaption p { margin: 0; font-size: 14px; color: var(--muted); }
+.prose--sq blockquote { margin: 32px 0; padding-left: 22px; border-left: 3px solid var(--act); font-family: var(--serif-display); font-size: clamp(22px, 2vw, 28px); line-height: 1.35; color: var(--ink); }
+.prose--sq h2, .prose--sq h3 { scroll-margin-top: 90px; }
+.prose--sq .sqs-block-button a, .prose--sq a.sqs-block-button-element { display: inline-block; padding: 12px 22px; border-radius: 999px; background: var(--act); color: #fff !important; text-decoration: none; font-weight: 650; }
