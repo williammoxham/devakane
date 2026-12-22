@@ -9,8 +9,8 @@ export const supabaseEnabled = Boolean(URL && KEY);
 
 function headers(extra = {}) {
   return {
+    // The key goes in apikey only. Newer Supabase keys (sb_publishable_...) are rejected as a Bearer token.
     apikey: KEY,
-    Authorization: `Bearer ${KEY}`,
     'Content-Type': 'application/json',
     ...extra,
   };
