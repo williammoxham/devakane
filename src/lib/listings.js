@@ -1,6 +1,9 @@
-// Deva's listings: read live from his Squarespace "Listings" page through /api/listings,
-// plus anything added by hand in src/data/listings.js.
+// Deva's listings, from three places merged into one list:
+//   1. the Listings tab on his writing desk (Supabase),
+//   2. a Squarespace "Listings" page, if one is connected through /api/listings,
+//   3. anything added by hand in src/data/listings.js.
 import { useEffect, useState } from 'react';
+import { listListingsPublic } from './desk.js';
 import { listings as local } from '../data/listings.js';
 import { areas } from '../data/areas.js';
 import { neighborhoods } from '../data/neighborhoods.js';
@@ -27,17 +30,28 @@ function hoodFor(l) {
   return null;
 }
 
-export async function fetchListings() {
-  if (cache) return cache;
+async function fetchSquarespaceListings() {
   try {
     const r = await fetch(`${API}/api/listings`);
     const j = r.ok ? await r.json() : { listings: [] };
-    cache = j.listings || [];
+    return j.listings || [];
   } catch {
-    cache = [];
+    return [];
   }
+}
+
+const RANK = { 'Coming soon': 0, Active: 1, Pending: 2, Sold: 3 };
+
+export async function fetchListings() {
+  if (cache) return cache;
+  const [desk, sq] = await Promise.all([listListingsPublic(), fetchSquarespaceListings()]);
+  // Homes for sale first, then pending, then sold, newest first within each.
+  cache = [...desk, ...sq].sort((a, b) => (RANK[a.status] ?? 1) - (RANK[b.status] ?? 1) || String(b.date || '').localeCompare(String(a.date || '')));
   return cache;
 }
+
+// Forget the cached list, after Deva saves a listing.
+export function refreshListings() { cache = null; }
 
 export function useListings() {
   const [state, setState] = useState({ loading: !cache, listings: withHoods([...(cache || []), ...local]) });

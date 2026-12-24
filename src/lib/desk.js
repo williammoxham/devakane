@@ -219,3 +219,125 @@ export async function uploadImage(file) {
 function demoAll() {
   return safeGet(DEMO_KEY, []);
 }
+
+// =========================================================
+// Deva's listings: homes he has for sale or has sold.
+// Same sign-in and same rules as posts; shown in Featured properties.
+// =========================================================
+const LTABLE = 'desk_listings';
+const LDEMO_KEY = 'desk:listings';
+export const LISTING_STATUSES = ['Coming soon', 'Active', 'Pending', 'Sold'];
+
+export function toListing(r) {
+  const photos = Array.isArray(r.photos) ? r.photos.filter(Boolean) : [];
+  return {
+    id: r.id,
+    slug: r.slug,
+    address: r.address,
+    city: r.city || '',
+    price: r.price ? Number(r.price) : null,
+    beds: r.beds != null && r.beds !== '' ? Number(r.beds) : null,
+    baths: r.baths != null && r.baths !== '' ? Number(r.baths) : null,
+    sqft: r.sqft ? Number(r.sqft) : null,
+    acres: r.acres ? Number(r.acres) : null,
+    status: r.status || 'Active',
+    description: r.description || '',
+    photo: photos[0] || null,
+    photos,
+    neighborhood: r.neighborhood || null,
+    url: r.listing_url || null,
+    date: String(r.status_date || r.updated_at || r.created_at || '').slice(0, 10),
+    source: 'desk',
+  };
+}
+
+const statusRank = (s) => ['Coming soon', 'Active', 'Pending', 'Sold'].indexOf(s);
+const sortListings = (a, b) => statusRank(a.status) - statusRank(b.status) || String(b.date).localeCompare(String(a.date));
+
+export async function listListingsPublic() {
+  if (!deskLive) return demoListings().filter((l) => l.visible !== false).map(toListing).sort(sortListings);
+  try {
+    const r = await rest(`${LTABLE}?select=*&visible=eq.true&order=updated_at.desc`);
+    if (!r.ok) return [];
+    return (await r.json()).map(toListing).sort(sortListings);
+  } catch {
+    return [];
+  }
+}
+
+export async function listListingsAll() {
+  if (!deskLive) return demoListings().sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+  const { data, error } = await (await sb()).from(LTABLE).select('*').order('updated_at', { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+export async function getListingRow(id) {
+  if (!deskLive) return demoListings().find((l) => l.id === id) || null;
+  const { data, error } = await (await sb()).from(LTABLE).select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+async function freeListingSlug(base, id) {
+  const taken = new Set(
+    deskLive
+      ? ((await (await sb()).from(LTABLE).select('id,slug').like('slug', `${base}%`)).data || []).filter((r) => r.id !== id).map((r) => r.slug)
+      : demoListings().filter((r) => r.id !== id).map((r) => r.slug)
+  );
+  let s = base; let n = 2;
+  while (taken.has(s)) s = `${base}-${n++}`;
+  return s;
+}
+
+const numOrNull = (v) => {
+  const n = Number(String(v ?? '').replace(/[^\d.]/g, ''));
+  return String(v ?? '').trim() === '' || Number.isNaN(n) ? null : n;
+};
+
+export async function saveListing(l) {
+  const now = new Date().toISOString();
+  const address = (l.address || '').trim() || 'New listing';
+  const row = {
+    address,
+    city: (l.city || '').trim(),
+    price: numOrNull(l.price),
+    beds: numOrNull(l.beds),
+    baths: numOrNull(l.baths),
+    sqft: numOrNull(l.sqft),
+    acres: numOrNull(l.acres),
+    status: LISTING_STATUSES.includes(l.status) ? l.status : 'Active',
+    description: (l.description || '').trim(),
+    photos: (l.photos || []).filter(Boolean),
+    neighborhood: l.neighborhood || null,
+    listing_url: (l.listing_url || '').trim() || null,
+    visible: l.visible !== false,
+    // When the status changes (say, to Sold), remember the date.
+    status_date: l.status !== l._savedStatus || !l.status_date ? now : l.status_date,
+    updated_at: now,
+  };
+  row.slug = l.slug || (await freeListingSlug(slugify(`${address} ${row.city}`), l.id));
+
+  if (!deskLive) {
+    const all = demoListings();
+    const id = l.id || `demo-l-${Date.now()}`;
+    const saved = { ...row, id, created_at: l.created_at || now };
+    safeSet(LDEMO_KEY, [saved, ...all.filter((x) => x.id !== id)]);
+    return saved;
+  }
+  const c = await sb();
+  const q = l.id ? c.from(LTABLE).update(row).eq('id', l.id) : c.from(LTABLE).insert(row);
+  const { data, error } = await q.select().single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteListing(id) {
+  if (!deskLive) { safeSet(LDEMO_KEY, demoListings().filter((l) => l.id !== id)); return; }
+  const { error } = await (await sb()).from(LTABLE).delete().eq('id', id);
+  if (error) throw error;
+}
+
+function demoListings() {
+  return safeGet(LDEMO_KEY, []);
+}
