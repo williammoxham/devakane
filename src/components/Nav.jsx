@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { site } from '../config/site.js';
+import Logo from './Logo.jsx';
 import { menus } from '../data/nav.js';
 import SearchPanel from './SearchPanel.jsx';
 import { openContact } from './ContactModal.jsx';
@@ -78,6 +79,7 @@ export default function Nav() {
       >
         <div className="gnav__bar">
           <Link to="/" className="gnav__mark" aria-label={`${site.agent.name}, home`} onMouseEnter={() => menu !== 'search' && hover(null)}>
+            <Logo className="gnav__logo" />
             <span className="wordmark">
               <span className="wordmark__name">{site.agent.name}</span>
               <span className="wordmark__tag">{site.agent.tagline}</span>

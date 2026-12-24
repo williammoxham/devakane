@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site.js';
+import Logo from './Logo.jsx';
 
 export default function Footer() {
   const a = site.agent;
@@ -8,6 +9,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer__inner">
         <div className="footer__lead">
+          <Logo className="footer__logo" />
           <p className="footer__name">{a.name}</p>
           <p className="footer__tag">{a.tagline}</p>
           <p>{a.title}, {a.brokerage}</p>
