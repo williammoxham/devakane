@@ -85,6 +85,7 @@ function SignIn() {
         <input id="desk-pass" type="password" required autoFocus value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         <button className="desk__btn desk__btn--go" disabled={busy || !password}>{busy ? 'Signing in' : 'Open the desk'}</button>
         {err && <p className="desk__err" role="alert">{err}</p>}
+        <Link className="desk__link desk__other" to="/instructions">How to use your website</Link>
         {!other && <button type="button" className="desk__link desk__other" onClick={() => setOther(true)}>Signing in as someone other than {site.agent.name}?</button>}
       </form>
     </section>
@@ -118,6 +119,7 @@ function Desk({ session }) {
       </div>
       <div className="desk__headact">
         {action}
+        <Link className="desk__link" to="/instructions">How to use the desk</Link>
         {deskLive && <button className="desk__link" onClick={() => signOut()}>Sign out {session?.user?.email ? `(${session.user.email})` : ''}</button>}
       </div>
     </header>
