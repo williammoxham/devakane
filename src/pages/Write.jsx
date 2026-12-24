@@ -52,7 +52,18 @@ function SignIn() {
       await signInWithPassword(email.trim(), password);
       // The desk opens on its own once Supabase reports the new session.
     } catch (x) {
-      setErr(/invalid|credentials/i.test(x.message || '') ? 'That password did not work. Try again.' : 'Could not sign in. Check your connection and try again.');
+      const m = x?.message || String(x || '');
+      // Say what actually went wrong, and show Supabase's own words underneath.
+      const why = /invalid login credentials/i.test(m)
+        ? 'That email and password do not match.'
+        : /email not confirmed/i.test(m)
+          ? 'This account is not confirmed yet. Confirm it in Supabase > Authentication > Users.'
+          : /api key|apikey/i.test(m)
+            ? 'The site has the wrong Supabase key. Check VITE_SUPABASE_ANON_KEY in Vercel, then redeploy.'
+            : /path|not found|404|failed to fetch|network/i.test(m)
+              ? 'The site cannot reach Supabase. Check VITE_SUPABASE_URL in Vercel (it should end in .supabase.co), then redeploy.'
+              : 'Could not sign in.';
+      setErr(`${why} (Supabase said: ${m})`);
       setBusy(false);
     }
   };
