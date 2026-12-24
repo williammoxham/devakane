@@ -40,7 +40,7 @@ function PropertySearch() {
   );
 }
 
-const GROUPS = [['Available', (l) => l.status !== 'Sold'], ['Recently sold', (l) => l.status === 'Sold']];
+const GROUPS = [['For sale', (l) => l.status !== 'Sold'], ['Recently sold', (l) => l.status === 'Sold']];
 
 function Featured() {
   const { listings, loading } = useListings();

@@ -9,6 +9,7 @@ import { fmtDate } from '../data/posts/index.js';
 import { PostView } from './Post.jsx';
 import { site } from '../config/site.js';
 import { safeGet, safeSet } from '../lib/supabase.js';
+import { ListingList, ListingEditor } from './WriteListings.jsx';
 import '../styles/desk.css';
 
 // Deva's private writing desk at /journal/write.
@@ -92,27 +93,48 @@ function SignIn() {
 
 function Desk({ session }) {
   const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'listings' ? 'listings' : 'posts';
   const editing = params.get('edit');
-  const open = (id) => setParams(id ? { edit: id } : {});
-  return editing ? <Editor id={editing === 'new' ? null : editing} onClose={() => open(null)} onSaved={(id) => setParams({ edit: id }, { replace: true })} /> : <PostList session={session} onOpen={open} />;
+  const listing = params.get('listing');
+  const go = (next) => setParams(next, { replace: false });
+
+  if (editing) return <Editor id={editing === 'new' ? null : editing} onClose={() => go({})} onSaved={(id) => setParams({ edit: id }, { replace: true })} />;
+  if (listing) return <ListingEditor id={listing === 'new' ? null : listing} onClose={() => go({ tab: 'listings' })} onSaved={(id) => setParams({ listing: id }, { replace: true })} />;
+
+  // The top of the desk, shared by both tabs: title, Posts or Listings, and that tab's main button.
+  const header = (action) => (
+    <header className="desk__head">
+      <div>
+        <h1>Writing desk</h1>
+        <div className="desk__tabs desk__tabs--main" role="tablist">
+          <button role="tab" aria-selected={tab === 'posts'} className={tab === 'posts' ? 'is-on' : ''} onClick={() => go({})}>Posts</button>
+          <button role="tab" aria-selected={tab === 'listings'} className={tab === 'listings' ? 'is-on' : ''} onClick={() => go({ tab: 'listings' })}>Listings</button>
+        </div>
+        <p className="desk__lede">
+          {tab === 'posts'
+            ? <>Everything you publish here appears on the <Link to="/journal">Journal</Link> right away.</>
+            : <>Your homes for sale and recent sales. They appear in <Link to="/homes#featured">Featured properties</Link> as soon as you save.</>}
+        </p>
+      </div>
+      <div className="desk__headact">
+        {action}
+        {deskLive && <button className="desk__link" onClick={() => signOut()}>Sign out {session?.user?.email ? `(${session.user.email})` : ''}</button>}
+      </div>
+    </header>
+  );
+
+  return tab === 'listings'
+    ? <ListingList header={header} onOpen={(id) => go({ listing: id })} />
+    : <PostList header={header} onOpen={(id) => go(id ? { edit: id } : {})} />;
 }
 
-function PostList({ session, onOpen }) {
+function PostList({ header, onOpen }) {
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState('');
   useEffect(() => { listAll().then(setRows).catch(() => { setRows([]); setErr('Could not load your posts. Refresh to try again.'); }); }, []);
   return (
     <section className="desk__list container">
-      <header className="desk__head">
-        <div>
-          <h1>Writing desk</h1>
-          <p className="desk__lede">Everything you publish here appears on the <Link to="/journal">Journal</Link> right away.</p>
-        </div>
-        <div className="desk__headact">
-          <button className="desk__btn desk__btn--go" onClick={() => onOpen('new')}>New post</button>
-          {deskLive && <button className="desk__link" onClick={() => signOut()}>Sign out {session?.user?.email ? `(${session.user.email})` : ''}</button>}
-        </div>
-      </header>
+      {header(<button className="desk__btn desk__btn--go" onClick={() => onOpen('new')}>New post</button>)}
       {err && <p className="desk__err">{err}</p>}
       {rows === null ? <p className="desk__wait">Loading your posts</p> : rows.length === 0 ? (
         <div className="desk__empty">

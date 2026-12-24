@@ -57,12 +57,17 @@ const postHref = (p) => `/journal/${p.slug}`;
 function HomeListings() {
   const { listings } = useListings();
   const navigate = useNavigate();
-  const live = listings.filter((l) => l.status !== 'Sold').slice(0, 3);
+  // Homes for sale first, then recent sales, so the section also shows his track record.
+  const live = listings.slice(0, 6);
+  const hasSold = live.some((l) => l.status === 'Sold');
   return (
     <section className="section home-listings" aria-labelledby="hl-title">
       <div className="container">
         <div className="section__head">
-          <h2 id="hl-title">Featured properties</h2>
+          <div>
+            <h2 id="hl-title">Featured properties</h2>
+            {hasSold && <p className="hl-sub">Homes Deva is selling now, and homes he has recently sold.</p>}
+          </div>
           <Link className="textlink" to="/homes#featured">View all</Link>
         </div>
         {live.length > 0 ? (
