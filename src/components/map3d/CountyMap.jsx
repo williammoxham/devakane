@@ -197,7 +197,8 @@ export default function CountyMap() {
   return (
     <section className="map3d" aria-labelledby="map3d-title">
       <div className="map3d__head container">
-        <h2 id="map3d-title">Explore Santa Cruz County</h2>
+        <h2 id="map3d-title">Deva’s interactive map of Santa Cruz County</h2>
+        <p className="map3d__boast">A 3D survey drawing of the whole county, from the redwood ridges to the bay, built from real elevation data. Only on this site.</p>
         <p className="map3d__how map3d__how--fine">Drag to turn the county, scroll or pinch to zoom, and tap a neighborhood to see what life there costs.</p>
         <p className="map3d__how map3d__how--touch">One finger turns the county, pinch to zoom, two fingers move the map. Tap a neighborhood to see what life there costs.</p>
       </div>
