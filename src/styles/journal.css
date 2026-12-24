@@ -393,3 +393,10 @@
   .lst__grid { grid-template-columns: 1fr; }
   .lst__info { position: static; }
 }
+
+/* Deva's DK logo. It takes the text color around it. */
+.dklogo { display: block; flex: none; fill: currentColor; }
+.dklogo path { fill: currentColor !important; stroke: none !important; }
+.gnav__mark .gnav__logo { width: auto; height: 34px; margin-right: 12px; }
+.footer__logo { width: auto; height: 52px; color: #fff; margin-bottom: 18px; }
+@media (max-width: 380px) { .gnav__mark .gnav__logo { height: 28px; margin-right: 10px; } }
