@@ -16,6 +16,7 @@ import About from './pages/About.jsx';
 import Contact from './pages/Contact.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Credits from './pages/Credits.jsx';
+import Listing from './pages/Listing.jsx';
 
 // Deva's private writing desk loads only when someone opens it.
 const Write = lazy(() => import('./pages/Write.jsx'));
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/journal/:slug" element={<Post />} />
           <Route path="/neighborhoods" element={<Neighborhoods />} />
           <Route path="/homes" element={<Homes />} />
+          <Route path="/homes/:slug" element={<Listing />} />
           <Route path="/tools" element={<Tools />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
