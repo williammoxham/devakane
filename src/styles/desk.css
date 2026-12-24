@@ -144,3 +144,28 @@
   .lde__grid { grid-template-columns: 1fr 1fr; }
   .lde__photos { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* /instructions: Deva's how-to page */
+.guide { padding-top: calc(56px + 32px); padding-bottom: 96px; background: #fff; }
+.guide__wrap { max-width: 780px; }
+.guide__head { padding-bottom: 26px; border-bottom: 2px solid var(--ink); }
+.guide h1 { font-family: var(--serif-display); font-weight: 450; font-size: clamp(40px, 5.4vw, 66px); line-height: 1; letter-spacing: -0.02em; margin: 0 0 14px; }
+.guide__lede { font-family: var(--serif); font-size: clamp(19px, 1.8vw, 23px); line-height: 1.45; color: #2a3332; margin: 0 0 22px; }
+.guide__cta { display: inline-flex; align-items: center; text-decoration: none; }
+.guide__toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; }
+.guide__toc a { padding: 8px 16px; border-radius: 999px; background: #eef0ec; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.guide__toc a:hover { background: var(--ink); color: #fff; }
+.guide section { padding-top: 40px; scroll-margin-top: 80px; }
+.guide h2 { font-family: var(--serif-display); font-weight: 450; font-size: clamp(28px, 3vw, 38px); line-height: 1.1; margin: 0 0 14px; }
+.guide p, .guide li { font-size: 17px; line-height: 1.6; color: var(--ink); }
+.guide ol, .guide ul { padding-left: 1.3em; margin: 0 0 14px; }
+.guide li { margin-bottom: 6px; }
+.guide li ul { margin-top: 6px; }
+.guide__table { overflow-x: auto; margin: 18px 0; }
+.guide table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+.guide th { text-align: left; font-size: 13px; font-weight: 650; color: var(--muted); padding: 0 14px 10px 0; border-bottom: 2px solid var(--ink); }
+.guide td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+.guide td:first-child { font-weight: 650; white-space: nowrap; }
+.guide__end { margin-top: 44px; }
+.guide__end a { display: inline-flex; align-items: center; text-decoration: none; }
+@media (max-width: 600px) { .guide td:first-child { white-space: normal; } }
