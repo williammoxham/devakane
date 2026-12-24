@@ -352,3 +352,44 @@
 .prose--sq blockquote { margin: 32px 0; padding-left: 22px; border-left: 3px solid var(--act); font-family: var(--serif-display); font-size: clamp(22px, 2vw, 28px); line-height: 1.35; color: var(--ink); }
 .prose--sq h2, .prose--sq h3 { scroll-margin-top: 90px; }
 .prose--sq .sqs-block-button a, .prose--sq a.sqs-block-button-element { display: inline-block; padding: 12px 22px; border-radius: 999px; background: var(--act); color: #fff !important; text-decoration: none; font-weight: 650; }
+
+/* Featured properties: line under the title when sold homes are shown */
+.hl-sub { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
+.listing__status--sold { background: #070c0d !important; color: #fff !important; }
+
+/* A single listing from Deva's desk (/homes/:slug) */
+.lst { padding-top: calc(56px + 24px); padding-bottom: 80px; }
+.lst__back { display: inline-block; margin-bottom: 18px; font-weight: 600; color: var(--ink); }
+.lst__grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.lst__main { position: relative; aspect-ratio: 3 / 2; border-radius: 22px; overflow: hidden; background: #e9ece8; }
+.lst__main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lst__main .listing__status { position: absolute; left: 16px; top: 16px; }
+.lst__nophoto { display: grid; place-items: center; height: 100%; color: var(--muted); font-weight: 600; }
+.lst__nav { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .9); color: var(--ink); font-size: 26px; line-height: 1; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
+.lst__nav--prev { left: 14px; }
+.lst__nav--next { right: 14px; }
+.lst__count { position: absolute; right: 14px; bottom: 14px; padding: 4px 12px; border-radius: 999px; background: rgba(7, 12, 13, .7); color: #fff; font-size: 13px; font-weight: 600; }
+.lst__thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.lst__thumbs button { flex: 0 0 96px; aspect-ratio: 4 / 3; padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; cursor: pointer; background: none; opacity: .7; }
+.lst__thumbs button.is-on { border-color: var(--ink); opacity: 1; }
+.lst__thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lst__info { position: sticky; top: 90px; }
+.lst__price { font-family: var(--serif-display); font-size: clamp(36px, 4vw, 52px); line-height: 1; margin: 0 0 12px; color: var(--ink); }
+.lst__price span { display: block; margin-top: 8px; font-family: var(--sans); font-size: 18px; font-weight: 600; color: var(--muted); }
+.lst h1 { font-family: var(--sans); font-size: clamp(22px, 2vw, 28px); font-weight: 650; letter-spacing: -0.01em; margin: 0; }
+.lst__city { margin: 4px 0 0; color: var(--muted); font-size: 17px; }
+.lst__city a { color: inherit; }
+.lst__facts { margin: 16px 0 0; padding: 14px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); font-size: 17px; font-weight: 600; }
+.lst__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+.lst__go { background: var(--act) !important; border-color: var(--act) !important; color: #fff !important; }
+.lst__desc p { font-family: var(--serif); font-size: 18px; line-height: 1.6; margin: 0 0 14px; }
+.lst__out { display: inline-block; margin: 6px 0 22px; font-weight: 650; color: var(--ink); }
+.lst__agent { display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: 16px; background: #f3ebdf; }
+.lst__agent img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; }
+.lst__agent div { display: grid; gap: 2px; font-size: 14px; }
+.lst__agent strong { font-size: 17px; }
+.lst__agent a { color: var(--ink); font-weight: 650; }
+@media (max-width: 900px) {
+  .lst__grid { grid-template-columns: 1fr; }
+  .lst__info { position: static; }
+}
