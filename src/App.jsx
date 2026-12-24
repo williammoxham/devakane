@@ -20,6 +20,7 @@ import Listing from './pages/Listing.jsx';
 
 // Deva's private writing desk loads only when someone opens it.
 const Write = lazy(() => import('./pages/Write.jsx'));
+const Instructions = lazy(() => import('./pages/Instructions.jsx'));
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -53,6 +54,7 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/credits" element={<Credits />} />
+          <Route path="/instructions" element={<Suspense fallback={null}><Instructions /></Suspense>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
