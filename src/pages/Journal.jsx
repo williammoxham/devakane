@@ -200,7 +200,7 @@ function Woodhouse() {
         </div>
         <div className="whx__shade" aria-hidden="true" />
         <div className="container whx__body" style={{ transform: `translateY(${scroll * -40}px)`, opacity: 1 - scroll * 0.9 }}>
-          <h1 className="whx__label">The Journal</h1>
+          <h1 className="whx__label">Deva's Journal</h1>
           <h2 id="whx-title">He doesn’t just sell Santa Cruz. He’s invested in it.</h2>
           <p className="whx__lede">Realtor, lifelong surfer and one of the newest partners in {b.name}.</p>
           <div className="whx__ctas">
