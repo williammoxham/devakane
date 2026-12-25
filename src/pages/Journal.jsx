@@ -216,7 +216,7 @@ function Woodhouse() {
           <div><dt>Deva’s role</dt><dd>Partner and investor</dd></div>
         </dl>
         <p className="whx__note">
-          Owning a business here means he knows the town the way buyers want to: which blocks are busy on a Friday,
+          Investing in a prominent business here means he knows the town the way buyers want to: which blocks are busy on a Friday,
           what the parking is really like, and which corners are about to change. Ask him over a pint.
         </p>
       </div>
