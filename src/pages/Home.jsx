@@ -98,8 +98,8 @@ function JournalPreview() {
     <section className="section journal-preview" aria-labelledby="jp-title">
       <div className="container">
         <div className="section__head">
-          <h2 id="jp-title">Blog</h2>
-          <Link className="textlink" to="/journal">View blog</Link>
+          <h2 id="jp-title">Deva's Journal</h2>
+          <Link className="textlink" to="/journal">View journal</Link>
         </div>
         <div className="jp">
           <Link to={postHref(lead)} className="jp__lead">
