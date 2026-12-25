@@ -1,3 +1,4 @@
+import { own } from '../data/photos.js';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Reader from '../components/Reader.jsx';
@@ -99,7 +100,7 @@ export default function Homes() {
             <p className="lede">See how the first month of a sale comes together, with a prep checklist you can keep.</p>
             <Link className="btn btn--dark" to="/journal/selling-your-home-the-first-30-days">Read the seller guide</Link>
           </div>
-          <Plate scene="village" tone={['#E3D3C4', '#8A5A48']} alt="" />
+          <Plate className="sell__photo" scene="village" tone={['#E3D3C4', '#8A5A48']} photo={own.sellSunset} alt="A modern home across from the ocean at sunset" />
         </div>
       </section>
     </div>
