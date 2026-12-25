@@ -48,6 +48,7 @@ export const own = {
   cove: local('cove', 'cove.jpg', { title: 'A wave wrapping into a coastal cove', focus: '50% 55%' }),
   pantherBeach: local('pantherBeach', 'panther-beach.jpg', { title: 'Beach and sandstone cliffs on the north coast', focus: '50% 45%' }),
   woodhouse: local('woodhouse', 'woodhouse-sunset.jpg', { title: 'Woodhouse Blending & Brewing at sunset', focus: '50% 40%' }),
+  sellSunset: local('sellSunset', 'sell-sunset.jpg', { title: 'A modern home on the coast at sunset', focus: '50% 62%' }),
 };
 
 export const photos = {
