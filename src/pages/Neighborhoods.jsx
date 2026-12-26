@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Plate from '../components/Plate.jsx';
 import HoverList from '../components/home/HoverList.jsx';
+import NeighborhoodGuide from '../components/NeighborhoodGuide.jsx';
 import { neighborhoods, neighborhoodTags, bySlug } from '../data/neighborhoods.js';
 
 // Abstract county outline on a 1000 x 640 canvas. Ocean is below and left of the coast.
@@ -93,10 +94,15 @@ export default function Neighborhoods() {
             <p className="hood__line">{n.line}</p>
             <p>{n.body}</p>
             <ul className="tags">{n.tags.map((t) => <li key={t}>{t}</li>)}</ul>
-            <Link className="btn btn--dark" to={`/contact?about=${encodeURIComponent(n.name)}`}>Ask Deva about {n.name}</Link>
+            <div className="hood__acts">
+              <Link className="btn btn--dark" to={`/contact?about=${encodeURIComponent(n.name)}`}>Ask Deva about {n.name}</Link>
+              <button className="textlink" onClick={() => document.getElementById('guide')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See coffee, food, schools and more</button>
+            </div>
           </div>
         </aside>
       </section>
+
+      <NeighborhoodGuide hood={n} />
 
       <HoverList />
     </div>
