@@ -605,3 +605,63 @@ p { margin: 0; }
 .ng__note { margin-top: clamp(32px, 4vw, 48px); font-size: 14px; color: var(--muted); max-width: 70ch; }
 @media (max-width: 820px) { .ng__head { grid-template-columns: 1fr; } .ng__glance li { font-size: 17px; } }
 @media (prefers-reduced-motion: reduce) { .ng { animation: none; } }
+
+/* Neighborhoods map: 2D survey drawing to match the 3D county map */
+.map--survey { --sheet: #e9eae4; --pen: #1c2a2e; --pen-2: rgba(28, 42, 46, .62); --hair: rgba(28, 42, 46, .28); --water: #2b5b6e; --bronze: #9c5634;
+  background: var(--sheet); border: 1px solid rgba(28, 42, 46, .18); border-radius: var(--r-panel); color: var(--pen); }
+.map--survey::after { content: ""; position: absolute; inset: 10px; border: 1px solid var(--hair); border-radius: calc(var(--r-panel) - 8px); pointer-events: none; }
+.map--survey svg { display: block; }
+.sm__sheet { fill: var(--sheet); }
+.sm__bathy path { fill: none; stroke: var(--water); stroke-width: 0.8; }
+.sm__land { fill: #eff0eb; }
+.sm__contour { fill: none; stroke: var(--pen); stroke-width: 0.45; opacity: .32; }
+.sm__contour--index { stroke-width: 0.9; opacity: .55; }
+.sm__border { fill: none; stroke: var(--pen); stroke-width: 1.3; stroke-dasharray: 7 3; }
+.sm__coast { fill: none; stroke: var(--pen); stroke-width: 1.8; stroke-linejoin: round; }
+.sm__river { fill: none; stroke: var(--water); stroke-width: 1.8; stroke-linecap: round; }
+.sm__road { fill: none; stroke: var(--pen-2); stroke-width: 1.2; }
+.sm__water { font-family: var(--serif-display, var(--serif)); font-style: italic; font-size: 30px; letter-spacing: .12em; fill: rgba(43, 91, 110, .8); }
+.sm__geo { font-family: var(--sans); font-size: 13px; letter-spacing: .22em; fill: rgba(28, 42, 46, .55); paint-order: stroke; stroke: #eff0eb; stroke-width: 4px; stroke-linejoin: round; }
+.sm__shield path { fill: var(--sheet); stroke: var(--pen); stroke-width: 1.1; }
+.sm__shield text { font: 600 11.5px/1 var(--sans); fill: var(--pen); }
+.sm__north circle, .sm__north path { fill: none; stroke: var(--pen); stroke-width: 1.1; }
+.sm__north .is-fill { fill: var(--pen); }
+.sm__north text { font-family: var(--serif-display, var(--serif)); font-size: 13px; fill: var(--pen); }
+.sm__scale rect { fill: none; stroke: var(--pen); stroke-width: 1; }
+.sm__scale rect.is-fill { fill: var(--pen); }
+.sm__scale text { font: 500 12px/1 var(--sans); fill: var(--pen); font-variant-numeric: tabular-nums; }
+.spin { cursor: pointer; outline: none; transition: opacity .25s; }
+.spin__hit { fill: transparent; }
+.spin__ring { fill: rgba(239, 240, 235, .85); stroke: var(--pen); stroke-width: 1.6; transition: stroke .2s; }
+.spin__dot { fill: var(--pen); transition: fill .2s; }
+.spin__lead { stroke: var(--pen); stroke-width: 0.9; opacity: .7; }
+.spin__lab { font-family: var(--serif-display, var(--serif)); font-size: 19px; font-weight: 500; fill: var(--pen); paint-order: stroke; stroke: var(--sheet); stroke-width: 5px; stroke-linejoin: round; transition: fill .2s; }
+.spin:hover .spin__lab { text-decoration: underline; text-underline-offset: 4px; }
+.spin:focus-visible .spin__ring { stroke: var(--bronze); stroke-width: 2.5; }
+.spin.is-sel .spin__ring, .spin.is-sel .spin__lead { stroke: var(--bronze); }
+.spin.is-sel .spin__dot { fill: var(--bronze); }
+.spin.is-sel .spin__lab { fill: var(--bronze); }
+.spin__pulse { fill: none; stroke: var(--bronze); stroke-width: 1.2; transform-box: fill-box; transform-origin: center; animation: smpulse 2.4s ease-out infinite; }
+@keyframes smpulse { from { transform: scale(.5); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+.spin.is-dim { opacity: .28; }
+.sm__legend { position: absolute; left: 24px; top: 22px; display: grid; grid-template-columns: auto auto; gap: 6px 16px; padding: 10px 14px; background: rgba(233, 234, 228, .94); border: 1px solid var(--pen); border-radius: 4px; font-size: 12px; color: var(--pen-2); }
+.sm__legend span { display: flex; align-items: center; gap: 8px; }
+.map--survey .lg { flex: none; width: 22px; height: 0; display: inline-block; }
+.map--survey .lg--contour { border-top: 1px solid var(--pen); box-shadow: 0 4px 0 -0.5px var(--hair); height: 4px; }
+.map--survey .lg--border { border-top: 1.5px dashed var(--pen); }
+.map--survey .lg--road { border-top: 1px solid var(--pen-2); }
+.map--survey .lg--river { border-top: 1.5px solid var(--water); }
+@media (max-width: 700px) { .spin__lab { font-size: 27px; stroke-width: 7px; } .sm__water { font-size: 34px; } .sm__intitle { font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { .spin__pulse { animation: none; opacity: .6; } }
+.sm__inframe { fill: none; stroke: var(--pen); stroke-width: 1; stroke-dasharray: 3 3; }
+.sm__inlead { fill: none; stroke: var(--hair); stroke-width: 1; }
+.sm__inbg { fill: var(--sheet); }
+.sm__inborder { fill: none; stroke: var(--pen); stroke-width: 1.2; }
+.sm__inmap path { vector-effect: non-scaling-stroke; }
+.sm__inmap .sm__contour { stroke-width: 0.6; }
+.sm__inmap .sm__contour--index { stroke-width: 1.1; }
+.sm__intitle { font-family: var(--serif-display, var(--serif)); font-style: italic; font-size: 14px; fill: var(--pen-2); }
+.spin--mini .spin__dot { fill: var(--pen); }
+.spin--mini { outline: none; }
+.map--survey .sm__legend { position: static; display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 12px 22px 16px; background: none; border: 0; border-top: 1px solid var(--hair); }
+@media (max-width: 700px) { .map--survey .sm__legend { display: flex; padding: 10px 16px 14px; } }
