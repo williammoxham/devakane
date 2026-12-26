@@ -578,3 +578,30 @@ p { margin: 0; }
   .rail__viewport { overflow-x: auto; }
   .rail__track { transform: none; }
 }
+
+/* Neighborhood guide */
+.hood__acts { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.hood__acts .textlink { background: none; border: 0; padding: 0; font: inherit; font-size: 15px; cursor: pointer; }
+.ng { margin-top: clamp(56px, 8vw, 104px); scroll-margin-top: 80px; animation: swap 0.4s var(--ease); }
+.ng__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(20px, 4vw, 64px); align-items: start; padding-bottom: clamp(28px, 4vw, 44px); border-bottom: 1px solid rgba(13, 21, 23, 0.14); }
+.ng__head h2 { font-size: clamp(34px, 4.4vw, 56px); line-height: 1.02; letter-spacing: -0.03em; }
+.ng__glance { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.ng__glance li { font-family: var(--serif); font-size: 19px; line-height: 1.55; color: #2c3a40; padding-left: 22px; position: relative; }
+.ng__glance li::before { content: ''; position: absolute; left: 0; top: 0.68em; width: 9px; height: 9px; border-radius: 50%; background: var(--kelp); }
+.ng__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: clamp(32px, 4vw, 52px) clamp(24px, 3vw, 44px); margin-top: clamp(32px, 4vw, 48px); }
+.ng__col h3 { font-size: 22px; letter-spacing: -0.02em; margin-bottom: 14px; }
+.ng__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.ng__col li { display: grid; gap: 2px; }
+.ng__col li a { font-weight: 600; font-size: 17px; color: var(--ink, #0d1517); text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 0 1px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size 0.25s var(--ease); justify-self: start; }
+.ng__col li a:hover, .ng__col li a:focus-visible { background-size: 100% 1px; color: var(--bay-2); }
+.ng__col li span { color: var(--muted); font-size: 15px; line-height: 1.45; }
+.ng__schools { background: var(--fog); border-radius: var(--r-panel); padding: 24px 26px 26px; align-self: start; }
+.ng__district { font-weight: 600; color: var(--kelp); margin: -6px 0 14px; }
+.ng__schools li { grid-template-columns: 1fr auto; gap: 12px; align-items: baseline; }
+.ng__schools li strong { font-size: 16px; font-weight: 600; }
+.ng__schools li span { font-size: 14px; }
+.ng__extra { font-size: 15px; color: var(--muted); margin: 16px 0 12px; line-height: 1.45; }
+.ng__schools .textlink { display: inline-block; margin-top: 14px; font-size: 15px; }
+.ng__note { margin-top: clamp(32px, 4vw, 48px); font-size: 14px; color: var(--muted); max-width: 70ch; }
+@media (max-width: 820px) { .ng__head { grid-template-columns: 1fr; } .ng__glance li { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .ng { animation: none; } }
